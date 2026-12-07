@@ -488,14 +488,51 @@ export default function CreateInvoice() {
     }
   };
 
-  const selectCustomer = (c) => {
-    setSelectedCustomer(c);
-    setBillForm({ ...c });
-    setCustomerType(c.customer_gstin && c.customer_gstin.trim().length === 15 ? "B2B" : "B2C");
-    setCustomerID(c.id);
-    if (sameAsBilling) setShipForm({ ...c });
-    setShowCustDropdown(false);
-  };
+
+const selectCustomer = (c) => {
+  setSelectedCustomer(c);
+  setBillForm({ ...c });
+
+  setCustomerType(
+    c.customer_gstin && c.customer_gstin.trim().length === 15
+      ? "B2B"
+      : "B2C"
+  );
+
+  setCustomerID(c.id);
+
+  // Check if a separate shipping address exists
+  const hasShippingAddress = !!(
+    c.shipping_address_line1?.trim() ||
+    c.shipping_address_line2?.trim() ||
+    c.shipping_city?.trim() ||
+    c.shipping_state?.trim() ||
+    c.shipping_pincode?.trim()
+  );
+
+  if (hasShippingAddress) {
+    setShipForm({
+      ...emptyAddress,
+      company_name: c.company_name || "",
+      customer_address_line1: c.shipping_address_line1 || "",
+      customer_address_line2: c.shipping_address_line2 || "",
+      customer_city: c.shipping_city || "",
+      customer_state: c.shipping_state || "",
+      customer_state_code: c.shipping_state_code || "",
+      customer_pincode: c.shipping_pincode || "",
+      customer_phone: c.customer_phone || "",
+      customer_email: c.customer_email || "",
+    });
+
+    setSameAsBilling(false);
+  } else {
+    setShipForm({ ...c });
+    setSameAsBilling(true);
+  }
+
+  setShowCustDropdown(false);
+};
+
 
   const updateBillForm = (field, val) => {
     if (field === "customer_state") {
