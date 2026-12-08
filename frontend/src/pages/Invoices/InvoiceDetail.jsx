@@ -26,7 +26,7 @@ const indianStates = [
   { code: "36", name: "Telangana" }, { code: "37", name: "Andhra Pradesh" },
 ];
 
-const gstOptions = [0, 5, 12, 18, 28];
+const gstOptions = [0, 3, 5, 12, 18, 28];
 const InvoiceTypeOptions = ["Tax Invoice", "Debit Note", "Credit Note"];
 const units = ["NOS", "PCS", "KG", "MTR", "LTR", "SET", "BOX", "ROLL", "PAIR"];
 
@@ -228,7 +228,7 @@ function EditInvoiceForm({ invoice, profile, items, onSave, onCancel }) {
     pincode: invoice?.ship_pincode,
   };
 
-  const gstOptions = [0, 5, 12, 18, 28];
+ const gstOptions = [0, 3, 5, 12, 18, 28];
 
   const [invoiceNo, setInvoiceNo] = useState(invoice?.invoice_no);
   const [itemsState, setItems] = useState(items || []);
@@ -1754,7 +1754,13 @@ export default function InvoiceDetail() {
         if (res.success) {
         setInvoice(res.data);        // full invoice object
         setCustomer(res.data.customer); // customer
-        setItems(res.data.items);    // items array
+setItems(
+  (res.data.items || []).map((item) => ({
+    ...item,
+    gst_rate: Number(item.gst_rate ?? item.gstRate ?? 0),
+    gstRate: Number(item.gst_rate ?? item.gstRate ?? 0),
+  }))
+);
       }
       });
     }
